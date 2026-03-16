@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Verificação de Segurança</title>
+    <style>
+        /* Reset básico e estilo de fonte moderna */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #f3f4f6; /* Fundo cinza bem claro, padrão corporativo */
+            color: #1f2937;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        .card {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 420px;
+            padding: 40px 32px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid #e5e7eb;
+            margin: 20px;
+        }
+
+        .icon {
+            width: 56px;
+            height: 56px;
+            background-color: #eff6ff; /* Fundo azul bem claro */
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 20px auto;
+        }
+
+        .icon svg {
+            width: 28px;
+            height: 28px;
+            fill: #2563eb; /* Azul confiança */
+        }
+
+        h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+
+        p {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 32px;
+            line-height: 1.5;
+        }
+
+        /* Área do Botão */
+        .button-container {
+            position: relative;
+            width: 100%;
+            height: 54px;
+            background-color: #f9fafb;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .button-container:hover {
+            border-color: #9ca3af;
+        }
+
+        /* Barra de progresso azul */
+        .progress-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 0%;
+            background-color: #2563eb; 
+            z-index: 1;
+        }
+
+        .button-container.holding .progress-bar {
+            width: 100%;
+            transition: width 2s linear; /* Aumentei para 2s para dar tempo de ler os status */
+        }
+
+        /* Estado de sucesso (Verde corporativo) */
+        .button-container.success {
+            background-color: #10b981;
+            border-color: #10b981;
+            pointer-events: none;
+        }
+        
+        .button-container.success .progress-bar {
+            display: none;
+        }
+
+        /* Texto do Botão */
+        .button-text {
+            position: relative;
+            z-index: 2;
+            color: #374151;
+            font-size: 15px;
+            font-weight: 500;
+            line-height: 52px;
+            width: 100%;
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.2s ease;
+        }
+
+        .button-container.holding .button-text {
+            color: #ffffff; /* Texto fica branco quando a barra azul passa por cima */
+        }
+
+        .button-container.success .button-text {
+            color: #ffffff;
+        }
+
+        /* Status dinâmico embaixo do botão */
+        .status-text {
+            margin-top: 16px;
+            font-size: 13px;
+            color: #9ca3af;
+            height: 20px; /* Mantém o espaço mesmo vazio */
+            font-weight: 500;
+        }
+
+        /* Rodapé de credibilidade */
+        .footer {
+            margin-top: 32px;
+            font-size: 12px;
+            color: #9ca3af;
+            border-top: 1px solid #f3f4f6;
+            padding-top: 16px;
+        }
+
+        .footer span {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .footer svg {
+            width: 12px;
+            height: 12px;
+            fill: #9ca3af;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <div class="icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+            </svg>
+        </div>
+
+        <h1>Verificação de Segurança</h1>
+        <p>Para garantir a integridade do seu acesso, precisamos confirmar que você é humano.</p>
+
+        <div class="button-container" id="verifyBtn">
+            <div class="progress-bar" id="progressBar"></div>
+            <div class="button-text" id="btnText">Pressione e segure</div>
+        </div>
+        
+        <div class="status-text" id="statusText"></div>
+
+        <div class="footer">
+            <span>
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                Conexão protegida e criptografada
+            </span>
+        </div>
+    </div>
+
+    <script>
+        const btn = document.getElementById('verifyBtn');
+        const btnText = document.getElementById('btnText');
+        const statusText = document.getElementById('statusText');
+        let pressTimer;
+        let textTimers = [];
+        let isSuccess = false;
+
+        const timeRequired = 2000; // Aumentado para 2 segundos para dar tempo de ler os status
+        const redirectUrl = "https://ttkreviewbr.online";
+
+        function verifySuccess() {
+            isSuccess = true;
+            btn.classList.remove('holding');
+            btn.classList.add('success');
+            statusText.innerText = "Acesso liberado!";
+            statusText.style.color = "#10b981";
+            
+            btnText.innerHTML = `
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                Verificado com sucesso
+            `;
+
+            setTimeout(() => {
+                window.location.href = redirectUrl;
+            }, 800);
+        }
+
+        function startPress(e) {
+            if (isSuccess) return;
+            if(e.type === 'touchstart') e.preventDefault(); 
+            
+            btn.classList.add('holding');
+            
+            // Simulação de verificação de sistema/cookies
+            statusText.innerText = "Analisando ambiente seguro...";
+            
+            textTimers.push(setTimeout(() => {
+                statusText.innerText = "Verificando integridade da sessão...";
+            }, 700));
+
+            textTimers.push(setTimeout(() => {
+                statusText.innerText = "Validando tokens de acesso...";
+            }, 1400));
+            
+            pressTimer = setTimeout(() => {
+                verifySuccess();
+            }, timeRequired);
+        }
+
+        function endPress() {
+            if (isSuccess) return;
+            btn.classList.remove('holding');
+            clearTimeout(pressTimer);
+            
+            // Limpa os textos dinâmicos se o usuário soltar antes
+            textTimers.forEach(timer => clearTimeout(timer));
+            textTimers = [];
+            statusText.innerText = "";
+        }
+
+        window.addEventListener('contextmenu', e => e.preventDefault());
+
+        btn.addEventListener('mousedown', startPress);
+        btn.addEventListener('mouseup', endPress);
+        btn.addEventListener('mouseleave', endPress);
+
+        btn.addEventListener('touchstart', startPress, {passive: false});
+        btn.addEventListener('touchend', endPress);
+        btn.addEventListener('touchcancel', endPress);
+    </script>
+</body>
+</html>
